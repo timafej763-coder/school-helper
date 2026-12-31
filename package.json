@@ -1,0 +1,13 @@
+{
+  "name": "school-helper",
+  "version": "1.0.0",
+  "description": "Биржа школьных заданий: полноценный сайт с сервером, аккаунтами и эскроу",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {}
+}

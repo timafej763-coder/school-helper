@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Школьный помощник</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f6fa;color:#1a1a1a}
+.container{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,#5b4bff,#8b5cf6);color:#fff;padding:14px 0;position:sticky;top:0;z-index:50}
+.header-inner{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-size:1.2rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.search{flex:1;display:flex;min-width:180px;background:rgba(255,255,255,.2);border-radius:20px;overflow:hidden}
+.search input{flex:1;border:none;padding:9px 14px;background:transparent;color:#fff;outline:none;min-width:0}
+.search input::placeholder{color:rgba(255,255,255,.8)}
+.search button{border:none;background:rgba(255,255,255,.25);color:#fff;padding:0 14px;cursor:pointer}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:none;border-radius:8px;padding:9px 14px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s}
+.btn-primary{background:#5b4bff;color:#fff}
+.btn-primary:hover{background:#4438cc}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-white{background:#fff;color:#5b4bff}
+.btn-ghost{background:rgba(255,255,255,.2);color:#fff}
+.btn-success{background:#22c55e;color:#fff}
+.btn-danger{background:#ff4757;color:#fff}
+.btn-warning{background:#f59e0b;color:#fff}
+.btn-full{width:100%;padding:12px}
+.btn-sm{padding:5px 10px;font-size:.78rem;border-radius:6px}
+.balance{padding:6px 12px;background:rgba(255,255,255,.25);border-radius:20px;font-weight:700;font-size:.85rem;cursor:pointer}
+.cats{background:#fff;padding:10px 0;overflow-x:auto;border-bottom:1px solid #e5e7eb}
+.cats-inner{display:flex;gap:8px;padding:0 16px;max-width:1100px;margin:0 auto;white-space:nowrap}
+.chip{border:1px solid #d9dde3;background:#fff;padding:7px 14px;border-radius:16px;cursor:pointer;font-size:.85rem;font-family:inherit}
+.chip.active{background:#5b4bff;color:#fff;border-color:#5b4bff}
+main{padding:20px 16px 60px;max-width:1100px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:20px}
+.stat{background:#fff;padding:12px;border-radius:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat b{display:block;font-size:1.5rem;color:#5b4bff}
+.stat span{font-size:.75rem;color:#777}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.toolbar h2{font-size:1.1rem}
+select{padding:8px 10px;border:1px solid #d9dde3;border-radius:8px;font-family:inherit;font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;transition:.2s;border-left:4px solid #5b4bff;position:relative}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(91,75,255,.15)}
+.card.done{opacity:.7;border-left-color:#22c55e}
+.card.taken{border-left-color:#f59e0b}
+.card h3{font-size:1rem;margin-bottom:8px}
+.reward{font-size:1.15rem;font-weight:800;color:#5b4bff;margin-bottom:6px}
+.meta{font-size:.8rem;color:#777;margin-bottom:3px}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:700;margin-bottom:6px}
+.badge.active{background:#dcfce7;color:#15803d}
+.badge.taken{background:#fef3c7;color:#b45309}
+.badge.done{background:#e0e7ff;color:#4338ca}
+.fav{position:absolute;top:10px;right:10px;background:#fff;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.empty{text-align:center;padding:50px;color:#999}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
+.modal[hidden]{display:none!important}
+.modal-box{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;position:relative}
+.modal-box.wide{max-width:900px}
+.close{position:absolute;top:10px;right:10px;background:#eef1f4;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem}
+.modal-box h2{margin-bottom:16px;font-size:1.2rem}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:.85rem;font-weight:600}
+.form input,.form select,.form textarea{padding:10px 12px;border:1px solid #d9dde3;border-radius:8px;font-family:inherit;font-size:.95rem;outline:none}
+.form input:focus,.form textarea:focus{border-color:#5b4bff}
+.form .error{color:#ff4757;font-size:.8rem;font-weight:600;display:none;margin-top:-6px}
+.hint{text-align:center;color:#888;font-size:.8rem;margin-top:10px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid #e5e7eb;overflow-x:auto}
+.tab{padding:9px 14px;background:none;border:none;cursor:pointer;font-weight:600;color:#888;border-bottom:2px solid transparent;font-family:inherit;font-size:.9rem;white-space:nowrap}
+.tab.active{color:#5b4bff;border-bottom-color:#5b4bff}
+.consent-box{max-height:200px;overflow-y:auto;background:#f8f9fb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;font-size:.8rem;line-height:1.6;margin-bottom:12px}
+.consent-box h4{margin:8px 0 4px;font-size:.85rem;color:#333}
+.warn{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px;border-radius:8px;font-size:.8rem;margin-bottom:12px}
+.check{display:flex;gap:9px;align-items:flex-start;margin-bottom:10px;cursor:pointer;font-size:.85rem;line-height:1.4}
+.check input{width:18px;height:18px;margin-top:1px;flex-shrink:0;cursor:pointer;accent-color:#5b4bff}
+.escrow-info{background:#fef9c3;color:#a16207;padding:10px;border-radius:8px;font-size:.8rem;margin:6px 0}
+.chat{display:flex;flex-direction:column;height:340px;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;background:#fafbfc;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;padding:8px 12px;border-radius:12px;font-size:.85rem;word-break:break-word}
+.msg.me{align-self:flex-end;background:#5b4bff;color:#fff}
+.msg.other{align-self:flex-start;background:#e9edf1}
+.msg small{display:block;font-size:.65rem;opacity:.7;margin-top:2px}
+.chat-input{display:flex;border-top:1px solid #e5e7eb}
+.chat-input input{flex:1;border:none;padding:11px 14px;outline:none;font-family:inherit}
+.chat-input button{border:none;background:#5b4bff;color:#fff;padding:0 18px;cursor:pointer;font-weight:700}
+.tx{display:flex;justify-content:space-between;padding:9px 10px;border-bottom:1px solid #eef1f4;font-size:.82rem;gap:10px}
+.tx-info{flex:1}
+.tx-amount{font-weight:700;white-space:nowrap}
+.tx.in .tx-amount{color:#22c55e}
+.tx.out .tx-amount{color:#ff4757}
+.tx.comm .tx-amount{color:#f59e0b}
+.tx-meta{color:#888;font-size:.72rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:11px 20px;border-radius:8px;z-index:300;font-size:.85rem;max-width:90vw;text-align:center}
+@media(max-width:600px){.search{order:3;width:100%;flex:1 1 100%}}
+.panel-header{display:flex;align-items:center;gap:14px;padding:14px;background:linear-gradient(135deg,#5b4bff,#8b5cf6);border-radius:12px;color:#fff;margin-bottom:18px}
+.panel-avatar{width:56px;height:56px;border-radius:50%;background:#fff;color:#5b4bff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800}
+.panel-name{font-size:1.2rem;font-weight:800}
+.panel-login{font-size:.8rem;opacity:.85}
+.panel-title{font-size:1rem;font-weight:700;margin-bottom:10px;color:#333}
+.panel-block{background:#f8f9fb;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:14px}
+.secret-code{font-family:'Courier New',monospace;background:#1a1a1a;color:#22c55e;padding:14px;border-radius:8px;font-size:1.05rem;letter-spacing:1px;word-break:break-all;text-align:center;font-weight:700}
+.secret-label{font-size:.78rem;color:#777;margin-bottom:6px;display:block}
+.secret-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.secret-actions .btn{flex:1}
+.panel-warn{background:#fef9c3;color:#a16207;padding:10px;border-radius:8px;font-size:.78rem;line-height:1.5;margin-bottom:12px}
+.admin-tab{display:none}
+.admin-tab.active{display:block}
+.admin-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.admin-table th{background:#f8f9fb;padding:8px;text-align:left;font-weight:700;border-bottom:2px solid #e5e7eb;position:sticky;top:0}
+.admin-table td{padding:8px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+.admin-table tr:hover{background:#fafbfc}
+.admin-table .actions-cell{display:flex;gap:4px;flex-wrap:wrap}
+.admin-search{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.admin-search input{flex:1;min-width:160px;padding:9px 12px;border:1px solid #d9dde3;border-radius:8px;font-family:inherit}
+.admin-scroll{max-height:500px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:10px}
+.admin-danger{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px;margin-top:16px}
+.admin-danger h3{color:#b91c1c;margin-bottom:10px;font-size:.95rem}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f4;gap:10px;flex-wrap:wrap}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-weight:600;font-size:.9rem}
+.settings-desc{font-size:.78rem;color:#888}
+.secret-input-box{text-align:center;padding:20px 0}
+.secret-input-box .lock{font-size:3.5rem;margin-bottom:12px}
+.secret-input-box h2{margin-bottom:8px}
+.secret-input-box p{color:#666;font-size:.9rem;margin-bottom:20px}
+.code-input{width:100%;padding:14px;border:2px solid #d9dde3;border-radius:10px;font-size:1.1rem;font-family:'Courier New',monospace;text-align:center;letter-spacing:2px;outline:none}
+.code-input:focus{border-color:#5b4bff;box-shadow:0 0 0 3px rgba(91,75,255,.1)}
+.code-input.error{border-color:#ff4757;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.code-hint{font-size:.78rem;color:#999;margin-top:10px}
+.code-hint b{color:#5b4bff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="logo" id="logo">🎒 Школьный помощник</div>
+    <form class="search" id="searchForm">
+      <input id="searchInput" placeholder="Что нужно?">
+      <button type="submit">🔍</button>
+    </form>
+    <div class="actions">
+      <div class="balance" id="balanceBtn">💰 <span id="balanceVal">0 ₽</span></div>
+      <button class="btn btn-ghost" id="favBtn">❤️</button>
+      <button class="btn btn-ghost" id="loginBtn">Войти</button>
+      <button class="btn btn-white" id="postBtn">+ Задание</button>
+    </div>
+  </div>
+</header>
+
+<div class="cats">
+  <div class="cats-inner" id="cats">
+    <button class="chip active" data-cat="all">Все</button>
+    <button class="chip" data-cat="food">🍔 Еда</button>
+    <button class="chip" data-cat="drinks">💧 Напитки</button>
+    <button class="chip" data-cat="study">📚 Учёба</button>
+    <button class="chip" data-cat="errands">🏃 Поручения</button>
+    <button class="chip" data-cat="trade">🎁 Обмен</button>
+    <button class="chip" data-cat="other">📦 Другое</button>
+  </div>
+</div>
+
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="toolbar">
+    <h2 id="title">Все задания</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="sortSel">
+        <option value="new">Сначала новые</option>
+        <option value="reward">Высокая награда</option>
+      </select>
+      <select id="statusSel">
+        <option value="all">Все статусы</option>
+        <option value="active">🟢 Активные</option>
+        <option value="taken">🟡 В работе</option>
+        <option value="done">✅ Выполнено</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Ничего не найдено</p>
+</main>
+
+<div class="modal" id="loginModal" hidden>
+  <div class="modal-box">
+    <button class="close" data-close>✕</button>
+    <h2 id="authTitle">Вход</h2>
+    <div class="tabs">
+      <button class="tab" data-tab="login" type="button">Вход</button>
+      <button class="tab" data-tab="register" type="button">Регистрация</button>
+    </div>
+    <div class="form">
+      <label id="nickRow" style="display:none">Имя / Ник<input id="inpNick" maxlength="20" placeholder="Вася"></label>
+      <label>Логин<input id="inpLogin" placeholder="vasya" autocomplete="username"></label>
+      <label>Пароль<input id="inpPass" type="password" placeholder="минимум 8 символов" autocomplete="current-password"></label>
+      <div class="error" id="authError"></div>
+      <button class="btn btn-primary btn-full" id="authSubmit" type="button">Войти</button>
+    </div>
+    <p class="hint" id="authHint">Войдите, чтобы публиковать</p>
+  </div>
+</div>
+
+<div class="modal" id="consentModal" hidden>
+  <div class="modal-box wide">
+    <button class="close" id="consentCancel">✕</button>
+    <h2>📜 Согласие</h2>
+    <div class="warn">⚠️ Прочитайте внимательно.</div>
+    <div class="consent-box">
+      <h4>1. Возраст</h4><p>Мне есть 18 лет, либо использую с разрешения родителя.</p>
+      <h4>2. Комиссия</h4><p>С денежных сделок удерживается комиссия, размер задаёт администратор.</p>
+      <h4>3. Эскроу</h4><p>Награда замораживается на балансе автора до подтверждения выполнения.</p>
+      <h4>4. Данные</h4><p>Логин, ник и история сделок хранятся на сервере платформы.</p>
+      <h4>5. Ответственность</h4><p>Платформа — только площадка и не является стороной сделки. Реальные деньги передаются между людьми лично.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="c1"><span>Мне <b>есть 18 лет</b> (или есть разрешение родителя)</span></label>
+    <label class="check"><input type="checkbox" id="c2"><span>Согласен с <b>комиссией</b></span></label>
+    <label class="check"><input type="checkbox" id="c3"><span>Согласие на <b>обработку данных</b></span></label>
+    <label class="check"><input type="checkbox" id="c4"><span>Платформа <b>не сторона сделки</b></span></label>
+    <button class="btn btn-primary btn-full" id="consentOk" type="button" disabled>Принимаю</button>
+  </div>
+</div>
+
+<div class="modal" id="adModal" hidden>
+  <div class="modal-box">
+    <button class="close" data-close>✕</button>
+    <h2>🎯 Новое задание</h2>
+    <div class="form">
+      <label>Что нужно?<input id="adTitle" maxlength="70" placeholder="Принести шаурму"></label>
+      <label>Категория
+        <select id="adCat">
+          <option value="food">🍔 Еда</option>
+          <option value="drinks">💧 Напитки</option>
+          <option value="study">📚 Учёба</option>
+          <option value="errands">🏃 Поручения</option>
+          <option value="trade">🎁 Обмен</option>
+          <option value="other">📦 Другое</option>
+        </select>
+      </label>
+      <label>Награда
+        <select id="adRType">
+          <option value="money">💰 Деньги (комиссия)</option>
+          <option value="other">🎁 Другое</option>
+        </select>
+      </label>
+      <label id="moneyRow">Сумма ₽ (мин. 10)<input id="adMoney" type="number" min="10" placeholder="100"></label>
+      <div class="escrow-info" id="feePreview" style="display:none"></div>
+      <label id="otherRow" style="display:none">Что взамен<input id="adText" placeholder="Шоколадка"></label>
+      <label>Описание<textarea id="adDesc" rows="3" maxlength="300"></textarea></label>
+      <div class="error" id="adError"></div>
+      <button class="btn btn-primary btn-full" id="adSubmit" type="button">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="viewModal" hidden>
+  <div class="modal-box wide">
+    <button class="close" data-close>✕</button>
+    <div id="viewContent"></div>
+  </div>
+</div>
+
+<div class="modal" id="favModal" hidden>
+  <div class="modal-box wide">
+    <button class="close" data-close>✕</button>
+    <h2>❤️ Избранное</h2>
+    <div class="grid" id="favGrid"></div>
+    <p class="hint" id="favEmpty">Пока пусто</p>
+  </div>
+</div>
+
+<div class="modal" id="chatModal" hidden>
+  <div class="modal-box">
+    <button class="close" data-close>✕</button>
+    <h2 id="chatTitle">Чат</h2>
+    <div style="background:#f3f0ff;padding:8px 12px;border-radius:8px;font-size:.78rem;color:#5b4bff;margin-bottom:10px;text-align:center">
+      💬 Сообщения хранятся на сервере и видят оба участника
+    </div>
+    <div class="chat">
+      <div class="chat-messages" id="chatMessages"></div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatInput" placeholder="Сообщение..." autocomplete="off" maxlength="500">
+        <button type="submit">➤</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="walletModal" hidden>
+  <div class="modal-box wide">
+    <button class="close" data-close>✕</button>
+    <h2>💰 Кошелёк</h2>
+    <div class="stats" style="margin-bottom:16px">
+      <div class="stat"><b id="wBal">0 ₽</b><span>Баланс</span></div>
+      <div class="stat"><b id="wEsc">0 ₽</b><span>Заморожено</span></div>
+    </div>
+    <h3 style="font-size:1rem;margin-bottom:10px">История</h3>
+    <div id="txList"></div>
+  </div>
+</div>
+
+<div class="modal" id="accountModal" hidden>
+  <div class="modal-box wide">
+    <button class="close" data-close>✕</button>
+    <h2>👤 Панель</h2>
+    <div class="panel-header">
+      <div class="panel-avatar" id="panelAvatar">?</div>
+      <div>
+        <div class="panel-name" id="panelName">—</div>
+        <div class="panel-login" id="panelLogin">@—</div>
+      </div>
+    </div>
+    <div class="panel-block">
+      <span class="panel-title">💰 Баланс</span>
+      <div id="panelBalance" style="font-size:1.4rem;font-weight:800;color:#5b4bff">0 ₽</div>
+    </div>
+    <div class="panel-block">
+      <span class="panel-title">🔐 Личный код доступа</span>
+      <span class="secret-label">Храните в тайне.</span>
+      <div class="secret-code" id="secretCode">••••••••••••••••</div>
+      <div class="secret-actions">
+        <button class="btn btn-primary" id="copyCodeBtn" type="button">📋 Скопировать</button>
+        <button class="btn btn-ghost" style="background:#eef1f4;color:#333" id="toggleCodeBtn" type="button">👁 Показать</button>
+      </div>
+    </div>
+    <div class="panel-warn">⚠️ Никому не сообщайте код.</div>
+    <button class="btn btn-danger btn-full" id="logoutBtn" type="button">Выйти из аккаунта</button>
+  </div>
+</div>
+
+<div class="modal" id="secretModal" hidden>
+  <div class="modal-box">
+    <button class="close" data-close>✕</button>
+    <div class="secret-input-box">
+      <div class="lock">🔐</div>
+      <h2>Войти</h2>
+      <p>Введите секретный код для доступа к панели управления сайтом</p>
+    </div>
+    <div class="form">
+      <input id="secretInput" class="code-input" type="password" placeholder="••••••••••••••••" autocomplete="off" maxlength="64">
+      <div class="error" id="secretError" style="text-align:center"></div>
+      <button class="btn btn-primary btn-full" id="secretSubmit" type="button">Войти</button>
+    </div>
+    <p class="code-hint">Введите полный код доступа</p>
+  </div>
+</div>
+
+<div class="modal" id="adminModal" hidden>
+  <div class="modal-box wide" style="max-width:1000px">
+    <button class="close" data-close>✕</button>
+    <h2>⚙️ Панель управления сайтом</h2>
+    <div class="tabs">
+      <button class="tab active" data-admin="users" type="button">👥 Пользователи</button>
+      <button class="tab" data-admin="ads" type="button">📋 Задания</button>
+      <button class="tab" data-admin="tx" type="button">💳 Транзакции</button>
+      <button class="tab" data-admin="settings" type="button">⚙️ Настройки</button>
+    </div>
+    <div class="admin-tab active" id="adminTab-users">
+      <div class="admin-search">
+        <input id="searchUsers" placeholder="Поиск...">
+        <button class="btn btn-primary" id="addUserBtn" type="button">+ Добавить</button>
+      </div>
+      <div class="admin-scroll">
+        <table class="admin-table">
+          <thead><tr><th>Ник</th><th>Логин</th><th>Баланс</th><th>Дата</th><th>Действия</th></tr></thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="admin-tab" id="adminTab-ads">
+      <div class="admin-search">
+        <input id="searchAds" placeholder="Поиск...">
+        <select id="filterAdsStatus">
+          <option value="all">Все</option>
+          <option value="active">Активные</option>
+          <option value="taken">В работе</option>
+          <option value="done">Выполненные</option>
+        </select>
+        <button class="btn btn-danger" id="deleteAllAdsBtn" type="button">🗑 Удалить все</button>
+      </div>
+      <div class="admin-scroll">
+        <table class="admin-table">
+          <thead><tr><th>Название</th><th>Автор</th><th>Награда</th><th>Статус</th><th>Дата</th><th>Действия</th></tr></thead>
+          <tbody id="adminAdsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="admin-tab" id="adminTab-tx">
+      <div class="admin-search">
+        <input id="searchTx" placeholder="Поиск...">
+        <button class="btn btn-danger" id="clearTxBtn" type="button">🗑 Очистить</button>
+      </div>
+      <div class="admin-scroll">
+        <table class="admin-table">
+          <thead><tr><th>Ник</th><th>Тип</th><th>Сумма</th><th>Описание</th><th>Дата</th></tr></thead>
+          <tbody id="adminTxBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="admin-tab" id="adminTab-settings">
+      <div class="panel-block">
+        <h3 style="margin-bottom:12px;font-size:1rem">📊 Статистика</h3>
+        <div class="stats" id="adminStats"></div>
+      </div>
+      <div class="panel-block">
+        <h3 style="margin-bottom:12px;font-size:1rem">🔧 Параметры</h3>
+        <div class="settings-row">
+          <div><div class="settings-label">Комиссия</div><div class="settings-desc">% с денежных сделок</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="setCommission" type="number" step="0.5" min="0" max="50" style="width:80px;padding:8px;border:1px solid #d9dde3;border-radius:8px">
+            <span>%</span>
+            <button class="btn btn-success btn-sm" id="saveCommissionBtn" type="button">Сохранить</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Стартовый бонус</div><div class="settings-desc">При регистрации</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="setBonus" type="number" min="0" style="width:100px;padding:8px;border:1px solid #d9dde3;border-radius:8px">
+            <span>₽</span>
+            <button class="btn btn-success btn-sm" id="saveBonusBtn" type="button">Сохранить</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Касса</div><div class="settings-desc">Заработано на комиссиях</div></div>
+          <div style="font-size:1.2rem;font-weight:800;color:#22c55e" id="platformCash">0 ₽</div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">🔑 Сменить секретный код</div><div class="settings-desc">Для входа в панель</div></div>
+          <button class="btn btn-warning btn-sm" id="genSecretBtn" type="button">🎲 Сгенерировать</button>
+        </div>
+      </div>
+      <div class="admin-danger">
+        <h3>⚠️ Опасная зона</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-warning" id="exportBtn" type="button">💾 Экспорт JSON</button>
+          <button class="btn btn-danger" id="resetBtn" type="button">💥 Полный сброс</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="userEditModal" hidden>
+  <div class="modal-box">
+    <button class="close" id="userEditClose">✕</button>
+    <h2 id="userEditTitle">Пользователь</h2>
+    <div class="form">
+      <label>Ник<input id="euNick" maxlength="20"></label>
+      <label>Логин<input id="euLogin" maxlength="40"></label>
+      <label>Пароль (пусто — сгенерировать случайный)<input id="euPass" type="password"></label>
+      <label>Баланс ₽<input id="euBalance" type="number" min="0"></label>
+      <div class="error" id="euError"></div>
+      <button class="btn btn-primary btn-full" id="euSave" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="adEditModal" hidden>
+  <div class="modal-box">
+    <button class="close" id="adEditClose">✕</button>
+    <h2>Редактировать задание</h2>
+    <div class="form">
+      <label>Название<input id="eaTitle" maxlength="70"></label>
+      <label>Описание<textarea id="eaDesc" rows="3" maxlength="300"></textarea></label>
+      <label>Награда<input id="eaReward" maxlength="40"></label>
+      <label>Статус
+        <select id="eaStatus">
+          <option value="active">Активно</option>
+          <option value="taken">В работе</option>
+          <option value="done">Выполнено</option>
+        </select>
+      </label>
+      <div class="error" id="eaError"></div>
+      <button class="btn btn-primary btn-full" id="eaSave" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   Фронтенд «Школьного помощника».
+   Вся логика — на сервере (server.js). Здесь только интерфейс.
+   Все вставки пользовательских данных экранируются через esc().
+   ============================================================ */
+
+var CATS = {food:"Еда", drinks:"Напитки", study:"Учёба", errands:"Поручения", trade:"Обмен", other:"Другое"};
+var EMOJI = {food:"🍔", drinks:"💧", study:"📚", errands:"🏃", trade:"🎁", other:"📦"};
+var STATUS = {active:{l:"Активно", c:"active"}, taken:{l:"В работе", c:"taken"}, done:{l:"Выполнено", c:"done"}};
+var TX_LABEL = {bonus:"Бонус", hold:"Заморозка", in:"Получено", out:"Списание", comm:"Комиссия", refund:"Возврат", admin:"Админ"};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+}); }
+function fmt(n){ return Math.round((Number(n)||0)*100)/100 + " ₽"; }
+function fmtCode(c){ return c ? c.replace(/(.{4})/g, "$1 ").trim() : ""; }
+function timeAgo(ts){
+  var d = (Date.now() - ts) / 1000;
+  if(d < 60) return "только что";
+  if(d < 3600) return Math.floor(d/60) + " мин";
+  if(d < 86400) return Math.floor(d/3600) + " ч";
+  return Math.floor(d/86400) + " дн";
+}
+
+function toast(m){
+  var t = document.createElement("div");
+  t.className = "toast"; t.textContent = m;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2600);
+}
+function openModal(id){ $(id).hidden = false; document.body.style.overflow = "hidden"; }
+var MODALS = ["loginModal","consentModal","adModal","viewModal","favModal","chatModal","walletModal","accountModal","adminModal","userEditModal","adEditModal","secretModal"];
+function closeAll(){
+  MODALS.forEach(function(id){ $(id).hidden = true; });
+  document.body.style.overflow = "";
+  stopChatPolling();
+}
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click", closeAll);
+});
+document.querySelectorAll(".modal").forEach(function(m){
+  m.addEventListener("click", function(e){ if(e.target === m) closeAll(); });
+});
+
+async function api(path, opts){
+  opts = opts || {};
+  var init = { method: opts.method || (opts.body ? "POST" : "GET"), credentials: "same-origin", headers: {} };
+  if(opts.body !== undefined){
+    init.headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(opts.body);
+  }
+  var r = await fetch(path, init);
+  var data = {};
+  try { data = await r.json(); } catch(e){}
+  if(!r.ok) throw new Error(data.error || ("Ошибка " + r.status));
+  return data;
+}
+
+/* ---------- Состояние ---------- */
+var me = null, isAdminMode = false, tasks = [];
+var currentCat = "all", searchQuery = "", sortMode = "new", statusFilter = "all", favOnly = false;
+var authMode = "login", chatTaskId = null, chatTimer = null, pendingReg = null, codeVisible = false;
+var editingUserId = null, editingAdId = null;
+var adminData = { users: [], ads: [], tx: [], stats: null };
+var consentAccepted = false;
+
+function favIds(){ return me && me.favs ? me.favs : []; }
+
+/* ---------- Загрузка ---------- */
+async function refreshMe(){
+  try {
+    var d = await api("/api/me");
+    me = d.user; isAdminMode = !!d.isAdmin;
+  } catch(e){ me = null; }
+  renderAuth();
+}
+async function loadTasks(){
+  var p = new URLSearchParams();
+  if(currentCat !== "all") p.set("category", currentCat);
+  if(statusFilter !== "all") p.set("status", statusFilter);
+  if(searchQuery) p.set("q", searchQuery);
+  p.set("sort", sortMode);
+  try { tasks = (await api("/api/tasks?" + p.toString())).tasks; }
+  catch(e){ toast(e.message); }
+  render();
+}
+
+/* ---------- Шапка / авторизация ---------- */
+function renderAuth(){
+  var b = $("loginBtn");
+  if(me){
+    b.textContent = "👤 " + me.nick;
+    b.onclick = openAccountPanel;
+  } else {
+    b.textContent = "Войти";
+    b.onclick = openLogin;
+  }
+  $("balanceVal").textContent = me ? fmt(me.balance) : "0 ₽";
+}
+function openLogin(){
+  authMode = "login"; setMode("login");
+  $("inpLogin").value = ""; $("inpPass").value = ""; $("inpNick").value = "";
+  clearAuthError();
+  openModal("loginModal");
+}
+function setMode(m){
+  authMode = m;
+  document.querySelectorAll("[data-tab]").forEach(function(t){
+    t.classList.toggle("active", t.dataset.tab === m);
+  });
+  $("authTitle").textContent = m === "login" ? "Вход" : "Регистрация";
+  $("authSubmit").textContent = m === "login" ? "Войти" : "Зарегистрироваться";
+  $("nickRow").style.display = m === "register" ? "flex" : "none";
+  $("authHint").innerHTML = m === "register"
+    ? "Бонус: <b>" + fmt(me ? me.startBonus : 500) + "</b> · нужно согласие 18+"
+    : "Войдите, чтобы публиковать";
+  clearAuthError();
+}
+document.querySelectorAll("[data-tab]").forEach(function(t){
+  t.addEventListener("click", function(){ setMode(t.dataset.tab); });
+});
+function showAuthError(m){ $("authError").textContent = m; $("authError").style.display = "block"; }
+function clearAuthError(){ $("authError").style.display = "none"; $("authError").textContent = ""; }
+
+$("authSubmit").addEventListener("click", async function(){
+  clearAuthError();
+  var login = ($("inpLogin").value || "").trim().toLowerCase();
+  var pass = $("inpPass").value || "";
+  var nick = ($("inpNick").value || "").trim();
+
+  if(authMode === "register"){
+    if(nick.length < 2){ showAuthError("Ник минимум 2 символа"); return; }
+    if(login.length < 3){ showAuthError("Логин минимум 3 символа"); return; }
+    if(pass.length < 8){ showAuthError("Пароль минимум 8 символов"); return; }
+    if(!consentAccepted){
+      pendingReg = { nick: nick, login: login, password: pass };
+      $("loginModal").hidden = true;
+      ["c1","c2","c3","c4"].forEach(function(id){ $(id).checked = false; });
+      $("consentOk").disabled = true;
+      openModal("consentModal");
+      return;
+    }
+    await doRegister({ nick: nick, login: login, password: pass, consent: true });
+  } else {
+    if(!login || !pass){ showAuthError("Введите логин и пароль"); return; }
+    try {
+      var d = await api("/api/login", { body: { login: login, password: pass } });
+      me = d.user; renderAuth(); await loadTasks();
+      toast("С возвращением, " + me.nick + "!");
+      closeAll();
+    } catch(e){ showAuthError(e.message); }
+  }
+});
+
+async function doRegister(d){
+  try {
+    var r = await api("/api/register", { body: d });
+    me = r.user; consentAccepted = true;
+    renderAuth(); await loadTasks();
+    toast("✅ Добро пожаловать, " + me.nick + "!");
+    closeAll();
+  } catch(e){ showAuthError(e.message); }
+}
+
+["c1","c2","c3","c4"].forEach(function(id){
+  $(id).addEventListener("change", function(){
+    $("consentOk").disabled = !($("c1").checked && $("c2").checked && $("c3").checked && $("c4").checked);
+  });
+});
+$("consentOk").addEventListener("click", async function(){
+  if($("consentOk").disabled) return;
+  if(pendingReg){
+    var p = pendingReg; pendingReg = null;
+    p.consent = true;
+    await doRegister(p);
+  } else {
+    consentAccepted = true;
+    closeAll(); toast("✅ Принято");
+  }
+});
+$("consentCancel").addEventListener("click", function(){ pendingReg = null; closeAll(); });
+
+/* ---------- Панель аккаунта ---------- */
+function openAccountPanel(){
+  if(!me){ openLogin(); return; }
+  $("panelAvatar").textContent = (me.nick || "?")[0].toUpperCase();
+  $("panelName").textContent = me.nick;
+  $("panelLogin").textContent = "@" + me.login;
+  $("panelBalance").textContent = fmt(me.balance);
+  codeVisible = false;
+  $("secretCode").textContent = "••••••••••••••••";
+  $("toggleCodeBtn").textContent = "👁 Показать";
+  $("toggleCodeBtn").onclick = function(){
+    codeVisible = !codeVisible;
+    $("secretCode").textContent = codeVisible ? fmtCode(me.secretCode) : "••••••••••••••••";
+    $("toggleCodeBtn").textContent = codeVisible ? "🙈 Скрыть" : "👁 Показать";
+  };
+  $("copyCodeBtn").onclick = function(){
+    if(navigator.clipboard){ navigator.clipboard.writeText(me.secretCode).then(function(){ toast("📋 Скопировано"); }); }
+    else { toast("Код: " + me.secretCode); }
+  };
+  $("logoutBtn").onclick = async function(){
+    try { await api("/api/logout", { method: "POST" }); } catch(e){}
+    me = null; isAdminMode = false;
+    closeAll(); renderAuth(); await loadTasks();
+    toast("Вы вышли");
+  };
+  openModal("accountModal");
+}
+
+/* ---------- Список заданий ---------- */
+function renderStats(){
+  var active = tasks.filter(function(a){ return a.status === "active"; }).length;
+  var taken = tasks.filter(function(a){ return a.status === "taken"; }).length;
+  var done = tasks.filter(function(a){ return a.status === "done"; }).length;
+  $("stats").innerHTML =
+    "<div class='stat'><b>" + active + "</b><span>🟢 Активных</span></div>" +
+    "<div class='stat'><b>" + taken + "</b><span>🟡 В работе</span></div>" +
+    "<div class='stat'><b>" + done + "</b><span>✅ Выполнено</span></div>" +
+    "<div class='stat'><b>" + tasks.length + "</b><span>📋 Всего</span></div>";
+}
+
+function render(){
+  renderStats();
+  $("title").textContent = currentCat === "all" ? "Все задания" : CATS[currentCat];
+  var g = $("grid"); g.innerHTML = "";
+  $("empty").hidden = tasks.length !== 0;
+  var favs = favIds();
+
+  tasks.forEach(function(ad){
+    var card = document.createElement("div");
+    card.className = "card" + (ad.status === "done" ? " done" : ad.status === "taken" ? " taken" : "");
+    var st = STATUS[ad.status];
+    var isFav = favs.indexOf(String(ad.id)) >= 0;
+    card.innerHTML =
+      "<button class='fav' data-fav='" + ad.id + "'>" + (isFav ? "❤️" : "🤍") + "</button>" +
+      "<span class='badge " + st.c + "'>" + st.l + "</span>" +
+      "<h3>" + esc(ad.title) + "</h3>" +
+      "<div class='reward'>🎁 " + esc(ad.reward) + "</div>" +
+      "<div class='meta'>" + EMOJI[ad.category] + " " + CATS[ad.category] + "</div>" +
+      "<div class='meta' style='margin-top:6px'>👤 " + esc(ad.authorNick) + " · " + timeAgo(ad.date) + "</div>";
+    card.querySelector("[data-fav]").addEventListener("click", function(e){
+      e.stopPropagation(); toggleFav(String(ad.id));
+    });
+    card.addEventListener("click", function(){ showAd(ad); });
+    g.appendChild(card);
+  });
+}
+
+async function toggleFav(id){
+  if(!me){ openLogin(); return; }
+  try {
+    var d = await api("/api/favs/" + id, { method: "POST" });
+    me.favs = d.favs;
+    toast(d.added ? "❤️ Добавлено" : "Удалено");
+    render();
+  } catch(e){ toast(e.message); }
+}
+
+function showAd(ad){
+  var isOwner = me && ad.authorId === me.id;
+  var st = STATUS[ad.status];
+  $("viewContent").innerHTML =
+    "<span class='badge " + st.c + "'>" + st.l + "</span>" +
+    "<h2 style='margin:10px 0'>" + esc(ad.title) + "</h2>" +
+    "<div class='reward' style='font-size:1.4rem'>🎁 " + esc(ad.reward) + "</div>" +
+    (ad.status === "taken" && ad.takenNick ? "<div class='escrow-info'>🟡 Взялся: " + esc(ad.takenNick) + "</div>" : "") +
+    "<p style='margin:10px 0;padding:10px;background:#f8f7ff;border-radius:8px'>" + esc(ad.description) + "</p>" +
+    "<p class='meta'>" + EMOJI[ad.category] + " " + CATS[ad.category] + "</p>" +
+    "<p class='meta'>👤 " + esc(ad.authorNick) + " · " + timeAgo(ad.date) + "</p>" +
+    "<div id='viewActions' style='display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'></div>";
+  openModal("viewModal");
+
+  var a = $("viewActions");
+  var favB = document.createElement("button");
+  favB.className = "btn btn-ghost";
+  favB.style.cssText = "background:#eef1f4;color:#333";
+  favB.textContent = favIds().indexOf(String(ad.id)) >= 0 ? "❤️" : "🤍 В избранное";
+  favB.addEventListener("click", function(){
+    toggleFav(String(ad.id)).then(function(){
+      favB.textContent = favIds().indexOf(String(ad.id)) >= 0 ? "❤️" : "🤍 В избранное";
+    });
+  });
+  a.appendChild(favB);
+
+  if(!me){
+    var lb = document.createElement("button");
+    lb.className = "btn btn-primary";
+    lb.textContent = "Войти, чтобы откликнуться";
+    lb.addEventListener("click", function(){ closeAll(); openLogin(); });
+    a.appendChild(lb);
+    return;
+  }
+
+  if(ad.status === "active" && !isOwner){
+    var b1 = document.createElement("button");
+    b1.className = "btn btn-primary";
+    b1.textContent = "✋ Я возьмусь";
+    b1.addEventListener("click", async function(){
+      try {
+        await api("/api/tasks/" + ad.id + "/take", { method: "POST" });
+        toast("Вы взяли задание");
+        closeAll(); await refreshMe(); await loadTasks();
+      } catch(e){ toast(e.message); }
+    });
+    a.appendChild(b1);
+  }
+
+  if(isOwner && ad.status === "taken"){
+    var b2 = document.createElement("button");
+    b2.className = "btn btn-success";
+    b2.textContent = "✅ Выполнено";
+    b2.addEventListener("click", async function(){
+      try {
+        await api("/api/tasks/" + ad.id + "/complete", { method: "POST" });
+        toast("✅ Готово! Награда передана исполнителю.");
+        closeAll(); await refreshMe(); await loadTasks();
+      } catch(e){ toast(e.message); }
+    });
+    a.appendChild(b2);
+  }
+
+  if(isOwner && ad.status === "active"){
+    var b4 = document.createElement("button");
+    b4.className = "btn btn-warning";
+    b4.textContent = "🚫 Отменить";
+    b4.addEventListener("click", async function(){
+      if(!confirm("Отменить задание? Замороженные деньги вернутся на баланс.")) return;
+      try {
+        await api("/api/tasks/" + ad.id + "/cancel", { method: "POST" });
+        toast("Задание отменено, средства возвращены");
+        closeAll(); await refreshMe(); await loadTasks();
+      } catch(e){ toast(e.message); }
+    });
+    a.appendChild(b4);
+  }
+
+  if(!isOwner){
+    var b3 = document.createElement("button");
+    b3.className = "btn btn-primary";
+    b3.style.background = "#8b5cf6";
+    b3.textContent = "💬 Написать";
+    b3.addEventListener("click", function(){ openChat(ad); });
+    a.appendChild(b3);
+  }
+}
+
+/* ---------- Создание задания ---------- */
+$("adRType").addEventListener("change", function(){
+  var m = $("adRType").value === "money";
+  $("moneyRow").style.display = m ? "flex" : "none";
+  $("otherRow").style.display = m ? "none" : "flex";
+  $("feePreview").style.display = m ? "block" : "none";
+  updateFee();
+});
+function updateFee(){
+  if($("adRType").value !== "money") return;
+  var v = Number($("adMoney").value) || 0;
+  var c = me ? me.commission : 5;
+  if(v <= 0){ $("feePreview").style.display = "none"; return; }
+  var fee = Math.round(v * c / 100 * 100) / 100;
+  $("feePreview").style.display = "block";
+  $("feePreview").innerHTML = "Сумма " + fmt(v) + " · комиссия " + c + "%: " + fmt(fee) + " · исполнителю: " + fmt(v - fee);
+}
+$("adMoney").addEventListener("input", updateFee);
+
+$("adSubmit").addEventListener("click", async function(){
+  clearAdError();
+  if(!me){ closeAll(); openLogin(); return; }
+  var body = {
+    title: ($("adTitle").value || "").trim(),
+    category: $("adCat").value,
+    rewardType: $("adRType").value,
+    description: ($("adDesc").value || "").trim(),
+    rewardText: ($("adText").value || "").trim(),
+    rewardMoney: Number($("adMoney").value) || 0
+  };
+  try {
+    await api("/api/tasks", { body: body });
+    $("adTitle").value = ""; $("adDesc").value = "";
+    $("adMoney").value = ""; $("adText").value = "";
+    closeAll();
+    await refreshMe(); await loadTasks();
+    toast(body.rewardType === "money" ? "✅ Создано, средства заморожены" : "✅ Опубликовано!");
+  } catch(e){ showAdError(e.message); }
+});
+function showAdError(m){ $("adError").textContent = m; $("adError").style.display = "block"; }
+function clearAdError(){ $("adError").style.display = "none"; $("adError").textContent = ""; }
+
+/* ---------- Чат ---------- */
+async function openChat(ad){
+  if(!me){ toast("Войдите"); openLogin(); return; }
+  if(ad.authorId === me.id){ toast("Это ваше задание"); return; }
+  chatTaskId = String(ad.id);
+  $("chatTitle").textContent = "💬 " + ad.authorNick;
+  openModal("chatModal");
+  await renderChat();
+  stopChatPolling();
+  chatTimer = setInterval(async function(){
+    if(!chatTaskId || $("chatModal").hidden) return stopChatPolling();
+    try { await renderChat(); } catch(e){}
+  }, 3000);
+}
+function stopChatPolling(){
+  if(chatTimer){ clearInterval(chatTimer); chatTimer = null; }
+  chatTaskId = null;
+}
+async function renderChat(){
+  var msgs = (await api("/api/tasks/" + chatTaskId + "/chat")).messages;
+  var b = $("chatMessages");
+  b.innerHTML = msgs.length ? msgs.map(function(m){
+    var side = m.userId === me.id ? "me" : "other";
+    return "<div class='msg " + side + "'>" + esc(m.text) +
+      "<small>" + esc(m.nick) + " · " + timeAgo(m.ts) + "</small></div>";
+  }).join("") : "<p style='text-align:center;color:#999;margin:auto'>Начните общение 👋</p>";
+  b.scrollTop = b.scrollHeight;
+}
+$("chatForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var t = $("chatInput").value.trim();
+  if(!t || !chatTaskId) return;
+  try {
+    await api("/api/tasks/" + chatTaskId + "/chat", { body: { text: t } });
+    $("chatInput").value = "";
+    await renderChat();
+  } catch(err){ toast(err.message); }
+});
+
+/* ---------- Кошелёк ---------- */
+$("balanceBtn").addEventListener("click", async function(){
+  if(!me){ openLogin(); return; }
+  try {
+    var w = await api("/api/wallet");
+    me.balance = w.balance; me.frozen = w.frozen; renderAuth();
+    $("wBal").textContent = fmt(w.balance);
+    $("wEsc").textContent = fmt(w.frozen);
+    $("txList").innerHTML = w.tx.length ? w.tx.map(function(t){
+      var cls = t.amount > 0 ? "in" : (t.type === "comm" ? "comm" : "out");
+      var sign = t.amount > 0 ? "+" : "";
+      return "<div class='tx " + cls + "'>" +
+        "<div class='tx-info'><div>" + esc(TX_LABEL[t.type] || t.type) + (t.note ? ": " + esc(t.note) : "") + "</div>" +
+        "<div class='tx-meta'>" + new Date(t.ts).toLocaleString("ru-RU") + "</div></div>" +
+        "<div class='tx-amount'>" + sign + fmt(t.amount) + "</div></div>";
+    }).join("") : "<p style='text-align:center;color:#999;padding:20px'>Нет транзакций</p>";
+    openModal("walletModal");
+  } catch(e){ toast(e.message); }
+});
+
+/* ---------- Избранное ---------- */
+$("favBtn").addEventListener("click", function(){
+  if(isAdminMode){ openAdminPanel(); return; }
+  renderFavs();
+  openModal("favModal");
+});
+function renderFavs(){
+  var favs = favIds();
+  var list = tasks.filter(function(a){ return favs.indexOf(String(a.id)) >= 0; });
+  $("favEmpty").hidden = list.length !== 0;
+  $("favGrid").innerHTML = "";
+  list.forEach(function(ad){
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      "<h3>" + esc(ad.title) + "</h3>" +
+      "<div class='reward'>🎁 " + esc(ad.reward) + "</div>" +
+      "<div class='meta'>👤 " + esc(ad.authorNick) + "</div>";
+    card.addEventListener("click", function(){ closeAll(); showAd(ad); });
+    $("favGrid").appendChild(card);
+  });
+}
+
+/* ---------- Поиск / фильтры ---------- */
+$("searchForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  searchQuery = $("searchInput").value.trim();
+  loadTasks();
+});
+$("searchInput").addEventListener("input", function(){
+  searchQuery = $("searchInput").value.trim();
+  loadTasks();
+});
+document.querySelectorAll("#cats .chip").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    document.querySelectorAll("#cats .chip").forEach(function(c){ c.classList.remove("active"); });
+    chip.classList.add("active");
+    currentCat = chip.dataset.cat;
+    loadTasks();
+  });
+});
+$("sortSel").addEventListener("change", function(){ sortMode = $("sortSel").value; loadTasks(); });
+$("statusSel").addEventListener("change", function(){ statusFilter = $("statusSel").value; loadTasks(); });
+$("logo").addEventListener("click", function(){
+  currentCat = "all"; searchQuery = ""; sortMode = "new"; statusFilter = "all";
+  $("searchInput").value = ""; $("sortSel").value = "new"; $("statusSel").value = "all";
+  document.querySelectorAll("#cats .chip").forEach(function(c){
+    c.classList.toggle("active", c.dataset.cat === "all");
+  });
+  loadTasks();
+});
+$("postBtn").addEventListener("click", function(){
+  if(!me){ toast("Войдите"); openLogin(); return; }
+  $("adRType").dispatchEvent(new Event("change"));
+  openModal("adModal");
+});
+
+/* ---------- Админка ---------- */
+function openSecretLogin(){
+  $("secretInput").value = "";
+  $("secretError").style.display = "none";
+  $("secretInput").classList.remove("error");
+  openModal("secretModal");
+  setTimeout(function(){ $("secretInput").focus(); }, 100);
+}
+$("secretSubmit").addEventListener("click", trySecretLogin);
+$("secretInput").addEventListener("keydown", function(e){ if(e.key === "Enter") trySecretLogin(); });
+async function trySecretLogin(){
+  var code = ($("secretInput").value || "").trim();
+  var err = $("secretError");
+  if(!code){
+    err.textContent = "Введите код"; err.style.display = "block";
+    return;
+  }
+  try {
+    await api("/api/admin/login", { body: { code: code } });
+    isAdminMode = true;
+    closeAll(); toast("🔓 Доступ открыт");
+    await openAdminPanel();
+  } catch(e){
+    err.textContent = e.message; err.style.display = "block";
+    $("secretInput").classList.add("error");
+    setTimeout(function(){ $("secretInput").classList.remove("error"); }, 400);
+    $("secretInput").value = "";
+  }
+}
+
+async function openAdminPanel(){
+  if(!isAdminMode){ openSecretLogin(); return; }
+  await loadAdminData();
+  switchAdminTab("users");
+  openModal("adminModal");
+}
+async function loadAdminData(){
+  try {
+    var r = await Promise.all([
+      api("/api/admin/users"), api("/api/admin/ads"),
+      api("/api/admin/tx"), api("/api/admin/stats")
+    ]);
+    adminData = { users: r[0].users, ads: r[1].tasks, tx: r[2].tx, stats: r[3] };
+    $("setCommission").value = adminData.stats.commission;
+    $("setBonus").value = adminData.stats.startBonus;
+    renderAdminUsers(); renderAdminAds(); renderAdminTx(); renderAdminStats();
+  } catch(e){ toast(e.message); }
+}
+document.querySelectorAll("[data-admin]").forEach(function(t){
+  t.addEventListener("click", function(){
+    switchAdminTab(t.dataset.admin);
+  });
+});
+function switchAdminTab(name){
+  document.querySelectorAll("[data-admin]").forEach(function(x){ x.classList.toggle("active", x.dataset.admin === name); });
+  document.querySelectorAll(".admin-tab").forEach(function(x){ x.classList.remove("active"); });
+  $("adminTab-" + name).classList.add("active");
+}
+
+function renderAdminUsers(){
+  var q = ($("searchUsers").value || "").toLowerCase();
+  var list = adminData.users.filter(function(u){
+    return !q || u.nick.toLowerCase().indexOf(q) >= 0 || u.login.toLowerCase().indexOf(q) >= 0;
+  });
+  var tbody = $("adminUsersBody");
+  tbody.innerHTML = list.map(function(u){
+    return "<tr data-id='" + esc(u.id) + "'>" +
+      "<td><b>" + esc(u.nick) + "</b></td>" +
+      "<td>" + esc(u.login) + "</td>" +
+      "<td>" + fmt(u.balance) + "</td>" +
+      "<td>" + new Date(u.created || Date.now()).toLocaleDateString("ru-RU") + "</td>" +
+      "<td class='actions-cell'>" +
+        "<button class='btn btn-primary btn-sm' data-act='edit'>✏️</button>" +
+        "<button class='btn btn-danger btn-sm' data-act='del'>🗑</button>" +
+      "</td></tr>";
+  }).join("") || "<tr><td colspan='5' style='text-align:center;color:#999;padding:20px'>Нет</td></tr>";
+  tbody.querySelectorAll("tr[data-id]").forEach(function(tr){
+    tr.querySelector("[data-act='edit']").addEventListener("click", function(){ openEditUser(tr.dataset.id); });
+    tr.querySelector("[data-act='del']").addEventListener("click", function(){ deleteUser(tr.dataset.id); });
+  });
+}
+
+$("addUserBtn").addEventListener("click", function(){ openEditUser(null); });
+function openEditUser(id){
+  editingUserId = id;
+  if(id){
+    var u = adminData.users.find(function(x){ return x.id === id; });
+    if(!u) return;
+    $("userEditTitle").textContent = "Редактировать: " + u.nick;
+    $("euNick").value = u.nick; $("euLogin").value = u.login;
+    $("euPass").value = ""; $("euBalance").value = u.balance;
+  } else {
+    $("userEditTitle").textContent = "Новый пользователь";
+    $("euNick").value = ""; $("euLogin").value = ""; $("euPass").value = "";
+    $("euBalance").value = me ? me.startBonus : 0;
+  }
+  $("euError").style.display = "none";
+  $("userEditModal").hidden = false;
+}
+$("userEditClose").addEventListener("click", function(){ $("userEditModal").hidden = true; });
+$("euSave").addEventListener("click", async function(){
+  var nick = $("euNick").value.trim();
+  var login = $("euLogin").value.trim().toLowerCase();
+  var pass = $("euPass").value;
+  var bal = Number($("euBalance").value) || 0;
+  var body = { nick: nick, login: login, balance: bal };
+  if(pass) body.password = pass;
+  try {
+    var d;
+    if(editingUserId) d = await api("/api/admin/users/" + editingUserId, { method: "PATCH", body: body });
+    else d = await api("/api/admin/users", { body: body });
+    if(d.password) alert("Сгенерирован пароль для " + login + ":\n\n" + d.password + "\n\nСохраните его — он больше не показывается.");
+    $("userEditModal").hidden = true;
+    await loadAdminData();
+    await refreshMe(); await loadTasks();
+    toast("✅ Сохранено");
+  } catch(e){
+    $("euError").textContent = e.message;
+    $("euError").style.display = "block";
+  }
+});
+
+async function deleteUser(id){
+  var u = adminData.users.find(function(x){ return x.id === id; });
+  if(!u) return;
+  if(!confirm("Удалить пользователя " + u.nick + "?")) return;
+  try {
+    await api("/api/admin/users/" + id, { method: "DELETE" });
+    await loadAdminData(); await loadTasks();
+    toast("🗑 Удалён");
+  } catch(e){ toast(e.message); }
+}
+
+/* ---------- Админ: задания ---------- */
+function renderAdminAds(){
+  var q = ($("searchAds").value || "").toLowerCase();
+  var f = $("filterAdsStatus").value;
+  var list = adminData.ads.filter(function(a){
+    if(f !== "all" && a.status !== f) return false;
+    return !q || a.title.toLowerCase().indexOf(q) >= 0 || a.authorNick.toLowerCase().indexOf(q) >= 0;
+  });
+  var tbody = $("adminAdsBody");
+  tbody.innerHTML = list.map(function(a){
+    return "<tr data-id='" + a.id + "'>" +
+      "<td><b>" + esc(a.title) + "</b></td>" +
+      "<td>" + esc(a.authorNick) + "</td>" +
+      "<td>" + esc(a.reward) + "</td>" +
+      "<td><span class='badge " + STATUS[a.status].c + "'>" + STATUS[a.status].l + "</span></td>" +
+      "<td>" + timeAgo(a.date) + "</td>" +
+      "<td class='actions-cell'>" +
+        "<button class='btn btn-primary btn-sm' data-act='edit'>✏️</button>" +
+        "<button class='btn btn-danger btn-sm' data-act='del'>🗑</button>" +
+      "</td></tr>";
+  }).join("") || "<tr><td colspan='6' style='text-align:center;color:#999;padding:20px'>Нет</td></tr>";
+  tbody.querySelectorAll("tr[data-id]").forEach(function(tr){
+    tr.querySelector("[data-act='edit']").addEventListener("click", function(){ openEditAd(tr.dataset.id); });
+    tr.querySelector("[data-act='del']").addEventListener("click", function(){ deleteAd(tr.dataset.id); });
+  });
+}
+$("searchAds").addEventListener("input", renderAdminAds);
+$("filterAdsStatus").addEventListener("change", renderAdminAds);
+
+function openEditAd(id){
+  var a = adminData.ads.find(function(x){ return String(x.id) === String(id); });
+  if(!a) return;
+  editingAdId = a.id;
+  $("eaTitle").value = a.title;
+  $("eaDesc").value = a.description;
+  $("eaReward").value = a.reward;
+  $("eaStatus").value = a.status;
+  $("eaError").style.display = "none";
+  $("adEditModal").hidden = false;
+}
+$("adEditClose").addEventListener("click", function(){ $("adEditModal").hidden = true; });
+$("eaSave").addEventListener("click", async function(){
+  try {
+    await api("/api/admin/ads/" + editingAdId, {
+      method: "PATCH",
+      body: {
+        title: $("eaTitle").value.trim(),
+        description: $("eaDesc").value.trim(),
+        reward: $("eaReward").value.trim(),
+        status: $("eaStatus").value
+      }
+    });
+    $("adEditModal").hidden = true;
+    await loadAdminData(); await loadTasks();
+    toast("✅ Сохранено");
+  } catch(e){
+    $("eaError").textContent = e.message;
+    $("eaError").style.display = "block";
+  }
+});
+async function deleteAd(id){
+  if(!confirm("Удалить задание? Денежные заморозки вернутся авторам.")) return;
+  try {
+    await api("/api/admin/ads/" + id, { method: "DELETE" });
+    await loadAdminData(); await loadTasks();
+  } catch(e){ toast(e.message); }
+}
+$("deleteAllAdsBtn").addEventListener("click", async function(){
+  if(!confirm("Удалить ВСЕ задания? Заморозки вернутся авторам.")) return;
+  try {
+    await api("/api/admin/ads", { method: "DELETE" });
+    await loadAdminData(); await loadTasks();
+    toast("🗑 Все удалены");
+  } catch(e){ toast(e.message); }
+});
+
+/* ---------- Админ: транзакции ---------- */
+function renderAdminTx(){
+  var q = ($("searchTx").value || "").toLowerCase();
+  var list = adminData.tx.filter(function(t){
+    return !q || (t.nick || "").toLowerCase().indexOf(q) >= 0 || (t.note || "").toLowerCase().indexOf(q) >= 0;
+  });
+  $("adminTxBody").innerHTML = list.slice(0, 200).map(function(t){
+    var sign = t.amount > 0 ? "+" : "";
+    return "<tr>" +
+      "<td>" + esc(t.nick) + "</td>" +
+      "<td>" + esc(TX_LABEL[t.type] || t.type) + "</td>" +
+      "<td style='font-weight:700;color:" + (t.amount > 0 ? "#22c55e" : "#ff4757") + "'>" + sign + fmt(t.amount) + "</td>" +
+      "<td>" + esc(t.note || "") + "</td>" +
+      "<td>" + new Date(t.ts).toLocaleString("ru-RU", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) + "</td>" +
+    "</tr>";
+  }).join("") || "<tr><td colspan='5' style='text-align:center;color:#999;padding:20px'>Нет</td></tr>";
+}
+$("searchTx").addEventListener("input", renderAdminTx);
+$("clearTxBtn").addEventListener("click", async function(){
+  if(!confirm("Очистить историю транзакций?")) return;
+  try {
+    await api("/api/admin/tx", { method: "DELETE" });
+    await loadAdminData();
+    toast("🗑 Очищено");
+  } catch(e){ toast(e.message); }
+});
+
+/* ---------- Админ: настройки ---------- */
+function renderAdminStats(){
+  var s = adminData.stats;
+  if(!s) return;
+  $("adminStats").innerHTML =
+    "<div class='stat'><b>" + s.users + "</b><span>👥 Пользователей</span></div>" +
+    "<div class='stat'><b>" + s.ads + "</b><span>📋 Заданий</span></div>" +
+    "<div class='stat'><b>" + s.txCount + "</b><span>💳 Транзакций</span></div>" +
+    "<div class='stat'><b>" + fmt(s.cash) + "</b><span>💎 Касса</span></div>";
+  $("platformCash").textContent = fmt(s.cash);
+}
+$("saveCommissionBtn").addEventListener("click", async function(){
+  var v = Number($("setCommission").value);
+  if(isNaN(v) || v < 0 || v > 50){ toast("Значение 0–50%"); return; }
+  try {
+    var d = await api("/api/admin/settings", { body: { commission: v } });
+    adminData.stats.commission = d.settings.commission;
+    await refreshMe();
+    toast("✅ Комиссия: " + v + "%");
+  } catch(e){ toast(e.message); }
+});
+$("saveBonusBtn").addEventListener("click", async function(){
+  var v = Number($("setBonus").value);
+  if(isNaN(v) || v < 0){ toast("Некорректное значение"); return; }
+  try {
+    var d = await api("/api/admin/settings", { body: { startBonus: v } });
+    adminData.stats.startBonus = d.settings.startBonus;
+    await refreshMe();
+    toast("✅ Бонус: " + v + " ₽");
+  } catch(e){ toast(e.message); }
+});
+$("genSecretBtn").addEventListener("click", async function(){
+  if(!confirm("Сгенерировать новый секретный код?\n\nСтарый перестанет работать.")) return;
+  try {
+    var d = await api("/api/admin/secret", { method: "POST" });
+    alert("НОВЫЙ КОД:\n\n" + d.secret + "\n\nСохраните его!");
+  } catch(e){ toast(e.message); }
+});
+$("exportBtn").addEventListener("click", async function(){
+  try {
+    var r = await fetch("/api/admin/export", { credentials: "same-origin" });
+    var blob = await r.blob();
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "backup-" + Date.now() + ".json";
+    a.click();
+    toast("💾 Экспортировано");
+  } catch(e){ toast(e.message); }
+});
+$("resetBtn").addEventListener("click", async function(){
+  if(!confirm("ПОЛНЫЙ СБРОС? Все пользователи, задания и деньги будут удалены.")) return;
+  if(!confirm("Точно? Отменить нельзя.")) return;
+  try {
+    await api("/api/admin/reset", { method: "POST" });
+    isAdminMode = false; me = null;
+    closeAll(); renderAuth();
+    toast("💥 Сброшено. Новый код админки — в консоли сервера.");
+    await loadTasks();
+  } catch(e){ toast(e.message); }
+});
+
+/* ---------- Старт ---------- */
+init();
+async function init(){
+  await refreshMe();
+  await loadTasks();
+}
+</script>
+</body>
+</html>
